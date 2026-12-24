@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { FavoritesPageClient } from "@/features/favorites/components/FavoritesPageClient";
+import { requireAuth } from "@/lib/auth-helpers";
 
 export const metadata: Metadata = {
   // Produces: "My Favorites | CineScope"
@@ -32,7 +33,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function FavoritesPage() {
+export default async function FavoritesPage() {
+  await requireAuth("/favorites");
+
   return (
     <main
       id="main-content"

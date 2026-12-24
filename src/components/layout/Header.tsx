@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Film, Heart, Search } from "lucide-react";
 
+import { AuthNav } from "@/components/auth/AuthNav";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,15 @@ export function Header() {
             <span className="hidden sm:inline">Search</span>
           </Link>
           <ThemeToggle />
+          <div className="ml-1">
+            <Suspense
+              fallback={
+                <div aria-hidden="true" className="h-8 w-20 animate-pulse rounded-lg bg-muted" />
+              }
+            >
+              <AuthNav />
+            </Suspense>
+          </div>
         </div>
       </div>
     </header>
