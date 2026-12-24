@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { getMovieDetailsServer } from "@/services/tmdb/tmdb-server";
 import { MovieDetailsContainer } from "@/features/movie-details/components/MovieDetailsContainer";
+import { MovieValidationError, parseTmdbMovieId } from "@/services/movies/movie.mapper";
+import { MovieSyncError, syncMovieRecord } from "@/services/movies/movie-sync.service";
+import {
+  fetchMovieDetailsServer,
+  getMovieDetailsServer,
+  TmdbApiError,
+} from "@/services/tmdb/tmdb-server";
+import type { MovieDetails } from "@/services/tmdb/types";
 
 interface MoviePageProps {
   params: Promise<{
@@ -26,12 +34,23 @@ function truncateDescription(text: string, maxLength = 155): string {
   );
 }
 
+function tryParseMovieId(movieId: string): number | null {
+  try {
+    return parseTmdbMovieId(movieId);
+  } catch (error) {
+    if (error instanceof MovieValidationError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export async function generateMetadata({ params }: MoviePageProps): Promise<Metadata> {
   const { movieId } = await params;
-  const numericId = parseInt(movieId, 10);
+  const numericId = tryParseMovieId(movieId);
 
   // Guard: invalid ID — return minimal fallback metadata
-  if (isNaN(numericId) || numericId <= 0) {
+  if (numericId === null) {
     return {
       title: "Movie Not Found",
       description: "The requested movie could not be found.",
@@ -99,10 +118,44 @@ export async function generateMetadata({ params }: MoviePageProps): Promise<Meta
 
 export default async function MovieDetailsPage({ params }: MoviePageProps) {
   const { movieId } = await params;
+  const numericId = tryParseMovieId(movieId);
+
+  if (numericId === null) {
+    notFound();
+  }
+
+  let tmdbMovie: MovieDetails | undefined;
+
+  try {
+    tmdbMovie = await fetchMovieDetailsServer(numericId);
+  } catch (error) {
+    if (error instanceof TmdbApiError && error.code === "NOT_FOUND") {
+      notFound();
+    }
+
+    console.error("[movie-details] Failed to fetch movie details on server", {
+      tmdbId: numericId,
+      code: error instanceof TmdbApiError ? error.code : "UNKNOWN",
+      status: error instanceof TmdbApiError ? error.status : undefined,
+    });
+  }
+
+  if (tmdbMovie) {
+    try {
+      await syncMovieRecord(tmdbMovie);
+    } catch (error) {
+      // Never block public movie rendering on a transient database failure,
+      // and never expose internal database details to the client.
+      console.error("[movie-sync] Failed to synchronize movie to database", {
+        tmdbId: numericId,
+        code: error instanceof MovieSyncError ? error.code : "UNKNOWN",
+      });
+    }
+  }
 
   return (
     <main className="min-h-screen bg-background">
-      <MovieDetailsContainer movieId={movieId} />
+      <MovieDetailsContainer movieId={numericId} initialData={tmdbMovie} />
     </main>
   );
 }

@@ -6,7 +6,10 @@ import { QUERY_KEYS } from "@/constants/query-keys";
 import { getMovieDetails } from "@/services/tmdb/movies";
 import type { MovieDetails } from "@/services/tmdb/types";
 
-export function useMovieDetails(movieId: number | string | null | undefined) {
+export function useMovieDetails(
+  movieId: number | string | null | undefined,
+  initialData?: MovieDetails
+) {
   const numericId =
     typeof movieId === "number"
       ? movieId
@@ -22,5 +25,7 @@ export function useMovieDetails(movieId: number | string | null | undefined) {
     queryKey: QUERY_KEYS.movie.details(numericId ?? 0),
     queryFn: () => getMovieDetails(numericId!),
     enabled: isValidId,
+    initialData,
+    staleTime: 60 * 1000,
   });
 }
