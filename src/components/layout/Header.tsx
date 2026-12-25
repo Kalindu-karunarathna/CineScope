@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Film, Heart, Search } from "lucide-react";
+import { Clock, Film, Heart, Search } from "lucide-react";
 
 import { AuthNav } from "@/components/auth/AuthNav";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
@@ -33,6 +33,17 @@ export function Header() {
           >
             <Heart className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Favorites</span>
+          </Link>
+          <Link
+            href="/watch-history"
+            aria-label="Watch history"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "gap-1.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            )}
+          >
+            <Clock className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">History</span>
           </Link>
           <Link
             href="/search"

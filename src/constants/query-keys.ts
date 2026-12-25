@@ -36,4 +36,9 @@ export const QUERY_KEYS = {
     movie: (movieId: number, userId: string | null) =>
       ["ratings", "movie", movieId, userId] as const,
   },
+
+  watchHistory: {
+    all: ["watch-history"] as const,
+    list: (userId: string | null) => ["watch-history", "list", userId] as const,
+  },
 } as const;

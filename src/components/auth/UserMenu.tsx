@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu } from "@base-ui/react/menu";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Heart, Loader2, LogOut, User as UserIcon } from "lucide-react";
+import { ChevronDown, Clock, Heart, Loader2, LogOut, User as UserIcon } from "lucide-react";
 
 import { QUERY_KEYS } from "@/constants/query-keys";
 import { signOutUser } from "@/lib/auth-actions";
@@ -39,6 +39,7 @@ export function UserMenu({ user }: UserMenuProps) {
     if (isPending) return;
     queryClient.removeQueries({ queryKey: QUERY_KEYS.favorites.all });
     queryClient.removeQueries({ queryKey: QUERY_KEYS.ratings.all });
+    queryClient.removeQueries({ queryKey: QUERY_KEYS.watchHistory.all });
     startTransition(async () => {
       await signOutUser();
     });
@@ -106,6 +107,14 @@ export function UserMenu({ user }: UserMenuProps) {
             >
               <Heart className="size-4 text-muted-foreground" aria-hidden="true" />
               <span>My Favorites</span>
+            </Menu.Item>
+
+            <Menu.Item
+              render={<Link href="/watch-history" />}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none transition-colors data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+            >
+              <Clock className="size-4 text-muted-foreground" aria-hidden="true" />
+              <span>Watch History</span>
             </Menu.Item>
 
             <Menu.Separator className="my-1 h-px bg-border/60" />

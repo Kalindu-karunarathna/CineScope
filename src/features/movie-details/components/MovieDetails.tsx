@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Clock, Calendar, Heart, Loader2, Star, Film, Sparkles } from "lucide-react";
 
+import { WatchHistoryButton } from "@/components/movie/WatchHistoryButton";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useFavorites } from "@/hooks/useFavorites";
 import { cn } from "@/lib/utils";
@@ -246,6 +247,7 @@ export function MovieDetails({ movie }: MovieDetailsProps) {
                     {pending ? "Saving..." : favorite ? "Remove Favorite" : "Add Favorite"}
                   </span>
                 </Button>
+                <WatchHistoryButton movieId={movie.id} movieTitle={movie.title} />
               </div>
 
               {/* Overview Section */}
