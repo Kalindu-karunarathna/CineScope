@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useFavorites } from "@/hooks/useFavorites";
 import { cn } from "@/lib/utils";
 import type { MovieDetails as MovieDetailsType } from "@/services/tmdb/types";
+import { MovieRating } from "./MovieRating";
 
 const TMDB_BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w1280";
 const TMDB_POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
@@ -161,13 +162,14 @@ export function MovieDetails({ movie }: MovieDetailsProps) {
 
               {/* Metadata Badges & Specs */}
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground md:justify-start">
-                {/* Rating */}
+                {/* TMDB Rating */}
                 <div
                   className="flex items-center gap-1.5 font-medium text-foreground"
-                  aria-label={`Rating: ${rating} out of 10${voteCount ? ` based on ${voteCount} votes` : ""}`}
+                  aria-label={`TMDB rating: ${rating} out of 10${voteCount ? ` based on ${voteCount} votes` : ""}`}
                 >
                   <Star className="size-4 fill-current text-amber-500" aria-hidden="true" />
                   <span className="font-semibold">{rating}</span>
+                  <span className="text-xs text-muted-foreground">TMDB</span>
                   {voteCount && (
                     <span className="text-xs text-muted-foreground">({voteCount})</span>
                   )}
@@ -263,6 +265,14 @@ export function MovieDetails({ movie }: MovieDetailsProps) {
           </div>
         </div>
       </section>
+
+      {/* CineScope & TMDB Ratings Section */}
+      <MovieRating
+        movieId={movie.id}
+        movieTitle={movie.title}
+        tmdbVoteAverage={movie.vote_average}
+        tmdbVoteCount={movie.vote_count}
+      />
     </article>
   );
 }

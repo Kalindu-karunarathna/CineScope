@@ -38,6 +38,7 @@ export function UserMenu({ user }: UserMenuProps) {
   function handleSignOut() {
     if (isPending) return;
     queryClient.removeQueries({ queryKey: QUERY_KEYS.favorites.all });
+    queryClient.removeQueries({ queryKey: QUERY_KEYS.ratings.all });
     startTransition(async () => {
       await signOutUser();
     });

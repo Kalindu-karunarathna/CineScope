@@ -32,6 +32,7 @@ export function AuthSessionProvider({ userId, children }: AuthSessionProviderPro
   useEffect(() => {
     if (previousUserIdRef.current !== userId) {
       queryClient.removeQueries({ queryKey: QUERY_KEYS.favorites.all });
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.ratings.all });
       previousUserIdRef.current = userId;
     }
   }, [queryClient, userId]);

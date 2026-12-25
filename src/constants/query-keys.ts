@@ -30,4 +30,10 @@ export const QUERY_KEYS = {
     all: ["favorites"] as const,
     list: (userId: string | null) => ["favorites", "list", userId] as const,
   },
+
+  ratings: {
+    all: ["ratings"] as const,
+    movie: (movieId: number, userId: string | null) =>
+      ["ratings", "movie", movieId, userId] as const,
+  },
 } as const;
