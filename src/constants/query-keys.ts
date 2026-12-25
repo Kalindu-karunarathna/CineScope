@@ -41,4 +41,10 @@ export const QUERY_KEYS = {
     all: ["watch-history"] as const,
     list: (userId: string | null) => ["watch-history", "list", userId] as const,
   },
+
+  profile: {
+    all: ["profile"] as const,
+    me: (userId: string | null) => ["profile", "me", userId] as const,
+    summary: (userId: string | null) => ["profile", "summary", userId] as const,
+  },
 } as const;

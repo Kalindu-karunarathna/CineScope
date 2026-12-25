@@ -34,6 +34,7 @@ export function AuthSessionProvider({ userId, children }: AuthSessionProviderPro
       queryClient.removeQueries({ queryKey: QUERY_KEYS.favorites.all });
       queryClient.removeQueries({ queryKey: QUERY_KEYS.ratings.all });
       queryClient.removeQueries({ queryKey: QUERY_KEYS.watchHistory.all });
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.profile.all });
       previousUserIdRef.current = userId;
     }
   }, [queryClient, userId]);
