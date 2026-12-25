@@ -25,4 +25,9 @@ export const QUERY_KEYS = {
   genres: {
     all: ["genres"] as const,
   },
+
+  favorites: {
+    all: ["favorites"] as const,
+    list: (userId: string | null) => ["favorites", "list", userId] as const,
+  },
 } as const;

@@ -5,8 +5,11 @@ import "./globals.css";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { getCurrentUser } from "@/lib/auth-helpers";
+import { AuthSessionProvider } from "@/providers/auth-session-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
+import { ToastProvider } from "@/providers/toast-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -68,7 +71,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const currentUser = await getCurrentUser();
+
   return (
     <html
       lang="en"
@@ -89,9 +94,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           disableTransitionOnChange
         >
           <QueryProvider>
-            <Header />
-            <div className="flex flex-1 flex-col">{children}</div>
-            <Footer />
+            <AuthSessionProvider userId={currentUser?.id ?? null}>
+              <ToastProvider>
+                <Header />
+                <div className="flex flex-1 flex-col">{children}</div>
+                <Footer />
+              </ToastProvider>
+            </AuthSessionProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Play, Star } from "lucide-react";
+import { Heart, Loader2, Play, Star } from "lucide-react";
 
 import { ErrorState } from "@/components/common/ErrorState";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -51,8 +51,9 @@ export function HeroSection() {
 
 function HeroContent({ movie }: { movie: Movie }) {
   const releaseYear = movie.release_date ? movie.release_date.slice(0, 4) : null;
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isAuthenticated, isFavorite, isMoviePending, toggleFavorite } = useFavorites();
   const active = isFavorite(movie.id);
+  const pending = isMoviePending(movie.id);
 
   return (
     <section
@@ -129,21 +130,31 @@ function HeroContent({ movie }: { movie: Movie }) {
               type="button"
               variant={active ? "destructive" : "outline"}
               size="lg"
-              onClick={() => toggleFavorite(movie)}
+              disabled={pending}
+              onClick={() => toggleFavorite(movie.id)}
               aria-label={
-                active ? `Remove ${movie.title} from favorites` : `Add ${movie.title} to favorites`
+                !isAuthenticated
+                  ? `Sign in to add ${movie.title} to favorites`
+                  : active
+                    ? `Remove ${movie.title} from favorites`
+                    : `Add ${movie.title} to favorites`
               }
               aria-pressed={active}
+              aria-busy={pending}
               className="min-h-11 w-full justify-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto"
             >
-              <Heart
-                className={cn(
-                  "size-4 transition-transform active:scale-110",
-                  active && "fill-current"
-                )}
-                aria-hidden="true"
-              />
-              {active ? "Remove Favorite" : "Add Favorite"}
+              {pending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Heart
+                  className={cn(
+                    "size-4 transition-transform active:scale-110",
+                    active && "fill-current"
+                  )}
+                  aria-hidden="true"
+                />
+              )}
+              {pending ? "Saving..." : active ? "Remove Favorite" : "Add Favorite"}
             </Button>
           </div>
         </div>

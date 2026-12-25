@@ -4,8 +4,10 @@ import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu } from "@base-ui/react/menu";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Heart, Loader2, LogOut, User as UserIcon } from "lucide-react";
 
+import { QUERY_KEYS } from "@/constants/query-keys";
 import { signOutUser } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth-helpers";
 
@@ -25,6 +27,7 @@ function getInitials(name: string | null, email: string | null): string {
 }
 
 export function UserMenu({ user }: UserMenuProps) {
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const [imageError, setImageError] = useState(false);
 
@@ -34,6 +37,7 @@ export function UserMenu({ user }: UserMenuProps) {
 
   function handleSignOut() {
     if (isPending) return;
+    queryClient.removeQueries({ queryKey: QUERY_KEYS.favorites.all });
     startTransition(async () => {
       await signOutUser();
     });

@@ -1,17 +1,61 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { Heart, Search } from "lucide-react";
 
+import { ErrorState } from "@/components/common/ErrorState";
 import { MovieCard } from "@/components/movie/MovieCard";
+import { MovieCardSkeleton } from "@/components/movie/MovieCardSkeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { useFavorites } from "@/hooks/useFavorites";
 import { cn } from "@/lib/utils";
+import {
+  FavoritesApiError,
+  mapFavoriteMovieToTmdbMovie,
+} from "@/services/favorites/favorites-client";
+
+const SKELETON_COUNT = 12;
 
 export function FavoritesGrid() {
-  const { favorites } = useFavorites();
+  const { favorites, isLoading, isError, error, refetch } = useFavorites();
 
-  if (favorites.length === 0) {
+  const movieCards = useMemo(
+    () => favorites.map((favorite) => mapFavoriteMovieToTmdbMovie(favorite)),
+    [favorites]
+  );
+
+  if (isLoading) {
+    return (
+      <section aria-busy="true" aria-label="Loading favorite movies">
+        <p className="sr-only" role="status">
+          Loading your favorite movies
+        </p>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+            <MovieCardSkeleton key={index} />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (isError) {
+    const description =
+      error instanceof FavoritesApiError
+        ? error.message
+        : "We encountered an issue while loading your favorites. Please try again.";
+
+    return (
+      <ErrorState
+        title="Unable to load your favorites"
+        description={description}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (movieCards.length === 0) {
     return (
       <section
         className="flex min-h-96 flex-col items-center justify-center rounded-xl border border-dashed bg-card/50 p-8 text-center"
@@ -59,7 +103,7 @@ export function FavoritesGrid() {
         Your saved favorite movies
       </p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {favorites.map((movie) => (
+        {movieCards.map((movie) => (
           <MovieCard key={movie.id} movie={movie} />
         ))}
       </div>

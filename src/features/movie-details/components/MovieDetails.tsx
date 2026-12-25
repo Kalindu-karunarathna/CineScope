@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Clock, Calendar, Heart, Star, Film, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock, Calendar, Heart, Loader2, Star, Film, Sparkles } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -41,8 +41,9 @@ function formatDate(dateString: string | null | undefined): string | null {
 }
 
 export function MovieDetails({ movie }: MovieDetailsProps) {
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isAuthenticated, isFavorite, isMoviePending, toggleFavorite } = useFavorites();
   const favorite = isFavorite(movie.id);
+  const pending = isMoviePending(movie.id);
 
   const formattedDate = formatDate(movie.release_date);
   const formattedRuntime = formatRuntime(movie.runtime);
@@ -215,22 +216,33 @@ export function MovieDetails({ movie }: MovieDetailsProps) {
                   type="button"
                   variant={favorite ? "destructive" : "default"}
                   size="lg"
-                  onClick={() => toggleFavorite(movie)}
+                  disabled={pending}
+                  onClick={() => toggleFavorite(movie.id)}
                   aria-label={
-                    favorite
-                      ? `Remove ${movie.title} from favorites`
-                      : `Add ${movie.title} to favorites`
+                    !isAuthenticated
+                      ? `Sign in to add ${movie.title} to favorites`
+                      : favorite
+                        ? `Remove ${movie.title} from favorites`
+                        : `Add ${movie.title} to favorites`
                   }
+                  aria-pressed={favorite}
+                  aria-busy={pending}
                   className="w-full sm:w-auto min-h-11 px-6 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Heart
-                    className={cn(
-                      "size-4 transition-transform active:scale-125",
-                      favorite && "fill-current"
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span>{favorite ? "Remove Favorite" : "Add Favorite"}</span>
+                  {pending ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Heart
+                      className={cn(
+                        "size-4 transition-transform active:scale-125",
+                        favorite && "fill-current"
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {pending ? "Saving..." : favorite ? "Remove Favorite" : "Add Favorite"}
+                  </span>
                 </Button>
               </div>
 

@@ -9,8 +9,15 @@ import { cn } from "@/lib/utils";
 import { FavoritesGrid } from "./FavoritesGrid";
 
 export function FavoritesPageClient() {
-  const { favorites } = useFavorites();
-  const count = favorites.length;
+  const { total, isLoading, isError } = useFavorites();
+
+  const subtitle = isLoading
+    ? "Loading your saved movies..."
+    : isError
+      ? "We couldn't load your saved movies right now."
+      : total === 0
+        ? "You haven't saved any movies yet."
+        : `You have ${total} saved ${total === 1 ? "movie" : "movies"}. Click the heart on any card to remove it.`;
 
   return (
     <div className="space-y-8">
@@ -26,14 +33,10 @@ export function FavoritesPageClient() {
                 My Favorites
               </h1>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {count === 0
-                ? "You haven't saved any movies yet."
-                : `You have ${count} saved ${count === 1 ? "movie" : "movies"}. Click the heart on any card to remove it.`}
-            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">{subtitle}</p>
           </div>
 
-          {count > 0 && (
+          {!isLoading && !isError && total > 0 && (
             <Link
               href="/"
               className={cn(

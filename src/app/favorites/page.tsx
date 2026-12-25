@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   title: "My Favorites",
   description: "View and manage your favorite movies in your personal CineScope collection.",
   /**
-   * The Favorites page displays content sourced from browser localStorage — data
-   * that is unique to each user and unavailable to search-engine crawlers.
-   * Indexing this page would waste crawl budget and produce empty/misleading results,
-   * so we mark it noindex while still allowing the crawler to follow its links.
+   * The Favorites page displays user-specific favorites stored in PostgreSQL — data
+   * that requires authentication and is unique to each signed-in user.
+   * Indexing this page would waste crawl budget, so we mark it noindex while
+   * allowing crawlers to follow links.
    */
   robots: {
     index: false,
